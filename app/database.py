@@ -15,9 +15,12 @@ if not DATABASE_URL:
         "Format: postgresql://user:password@host:5432/dbname"
     )
 
-# Render / Supabase give postgres:// but SQLAlchemy needs postgresql://
+# Render / Supabase give postgres:// or postgresql://. Force the psycopg2 driver,
+# because SQLAlchemy 2.1+ otherwise defaults to psycopg (v3), which is not installed.
 if DATABASE_URL.startswith("postgres://"):
-    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql+psycopg2://", 1)
+elif DATABASE_URL.startswith("postgresql://"):
+    DATABASE_URL = DATABASE_URL.replace("postgresql://", "postgresql+psycopg2://", 1)
 
 engine = create_engine(
     DATABASE_URL,
