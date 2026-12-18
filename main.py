@@ -85,14 +85,21 @@ app = FastAPI(
     lifespan=lifespan
 )
 
+import os
+
+ALLOWED_ORIGINS = [
+    "https://tailtrack-web.vercel.app",
+    "http://localhost:5500",
+    "http://127.0.0.1:5500",
+]
+
+# Optional: extra origins from the Render env var (comma-separated)
+_extra = os.getenv("ALLOWED_ORIGINS", "")
+ALLOWED_ORIGINS += [o.strip() for o in _extra.split(",") if o.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "https://limegreen-grouse-963064.hostingersite.com",
-        "http://limegreen-grouse-963064.hostingersite.com",
-        "http://localhost:5500",
-        "http://127.0.0.1:5500",
-    ],
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
